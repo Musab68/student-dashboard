@@ -16,12 +16,16 @@ function App() {
     setStudents((prev) => [...prev, newStudent]);
   };
 
+  const deleteStudent = (id) => {
+    setStudents(students.filter(s => s.id !== id));
+  };
+
   return (
     <div className="app">
       <h1 className="header">Student Dashboard</h1>
       <StudentForm students={students} onAdd={addStudent} />
-      <div className="controls">Skeleton Controls</div>
-      <StudentList students={students} />
+      <div className="controls">Dashboard Controls</div>
+      <StudentList students={students} onDelete={deleteStudent} />
     </div>
   );
 }
