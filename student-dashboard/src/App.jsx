@@ -11,6 +11,8 @@ const initialStudents = [
 
 function App() {
   const [students, setStudents] = useState(initialStudents);
+  const [searchTerm, setSearchTerm] = useState(''); // Arama terimi için state
+  const [sortBy, setSortBy] = useState('name'); // Sıralama kriteri için state
 
   const addStudent = (newStudent) => {
     setStudents((prev) => [...prev, newStudent]);
@@ -20,12 +22,45 @@ function App() {
     setStudents(students.filter(s => s.id !== id));
   };
 
+  // Arama ve Sıralama işlemini burada yapıyoruz
+  const filteredAndSortedStudents = students
+    .filter(s => s.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    .sort((a, b) => {
+      if (sortBy === 'name') {
+        return a.name.localeCompare(b.name);
+      } else {
+        return b.grade - a.grade; // Nota göre azalan sıralama
+      }
+    });
+
   return (
     <div className="app">
       <h1 className="header">Student Dashboard</h1>
       <StudentForm students={students} onAdd={addStudent} />
-      <div className="controls">Dashboard Controls</div>
-      <StudentList students={students} onDelete={deleteStudent} />
+      
+      {/* Kontrol Paneli: Arama ve Sıralama Butonları */}
+      <div className="controls">
+        <input 
+          className="input search" 
+          placeholder="Search by name..." 
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <button 
+          className={`filter-btn ${sortBy === 'name' ? 'active' : ''}`}
+          onClick={() => setSortBy('name')}
+        >
+          Sort by Name
+        </button>
+        <button 
+          className={`filter-btn ${sortBy === 'grade' ? 'active' : ''}`}
+          onClick={() => setSortBy('grade')}
+        >
+          Sort by Grade
+        </button>
+      </div>
+
+      <StudentList students={filteredAndSortedStudents} onDelete={deleteStudent} />
     </div>
   );
 }
